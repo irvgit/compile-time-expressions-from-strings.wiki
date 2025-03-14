@@ -53,10 +53,10 @@ auto constexpr expected = hash_fn(name, age) * 32;
 static_assert(result == expected);
 ```
 
-The above is (**at compile-time**):
-1. (reading in a json file).
-2. parsing/extracting fields from the json data.
-3. evaluating an expression stored in one of the fields in the form of a string.
+The above (**at compile-time**):
+1. reads in a json file.
+2. parses/extracts fields from the json data.
+3. evaluates an expression stored in a field's string value.
 
 # More
 A lot of features are supported, for example:
@@ -64,4 +64,4 @@ A lot of features are supported, for example:
 - Function calls `func(args...)` (might add type construction `type{args...}, as well as member access.
 - Integral and string literals (integrals are `std::intmax_t`, and strings are `std::string_view`, though might change to `std::array`).
 - Preserved semantics (you can return references, and reference non copyable/movable entities e.g functions).
-- Usage and string interpolation of functions, callables (including lambda templates) and any other statically stored constexpr object.
+- Usage and string interpolation of functions, callables (including lambda templates) and any other statically stored constexpr object passed.
