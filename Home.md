@@ -27,10 +27,10 @@ auto constexpr result = cte::evaluate_expression<"-(1 + 2) * 3 / my_function(5, 
 
 # Motivation
 
-After writing a compile-time json parsing library https://github.com/irvgit/compile-time-json/ I thought it would be cool to be evaluate an expression stored stored within a json value's string, so I wrote this library to be able to do exactly that:
+After writing a compile-time json parsing library https://github.com/irvgit/compile-time-json/ I thought it would be nice to be able to evaluate an expression stored stored within a json value's string, so I wrote this library to be able to do exactly that:
 
 ```cpp
-auto constexpr hash_fn(std::array<char, 10> char_range, std::intmax_t factor) -> std::intmax_t { return std::ranges::fold_left_first(char_range, [&](auto a, auto b) { return b * factor + a; }).value(); };
+auto constexpr hash_fn = [](auto&& char_range, std::intmax_t factor) -> int { return std::ranges::fold_left_first(char_range, [&](auto a, auto b) { return b * factor + a; }).value(); };
 
 auto constexpr data = std::to_array(R"(
 {
@@ -64,4 +64,4 @@ A lot of features are supported, for example:
 - Function calls `func(args...)` (might add type construction `type{args...}, as well as member access.
 - Integral and string literals (integrals are `std::intmax_t`, and strings are `std::string_view`, though might change to `std::array`).
 - Preserved semantics (you can return references, and reference non copyable/movable entities e.g functions).
-- string interpolation of functions and variables.
+- Usage and string interpolation of functions, callables (including lambda templates) and any other statically stored constexpr object.
