@@ -27,7 +27,7 @@ auto constexpr result = cte::evaluate_expression<"-(1 + 2) * 3 / my_function(5, 
 
 # Motivation
 
-After writing a compile-time json parsing library https://github.com/irvgit/compile-time-json/ I thought it would be nice to be able to evaluate an expression stored stored within a json value's string, so I wrote this library to be able to do exactly that:
+After writing a compile-time json parsing library https://github.com/irvgit/compile-time-json/ I thought it would be nice to be able to evaluate an expression stored within a json value's string, so I wrote this library to be able to do exactly that:
 
 ```cpp
 auto constexpr hash_fn = [](auto&& char_range, std::intmax_t factor) -> int { return std::ranges::fold_left_first(char_range, [&](auto a, auto b) { return b * factor + a; }).value(); };
