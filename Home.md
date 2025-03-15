@@ -62,6 +62,6 @@ The above (**at compile-time**):
 A lot of features are supported, for example:
 - C++ operators + - * / % ^, unary/binary, with precedence, (might add the rest of C++ operators).
 - Function calls `func(args...)` (might add type construction `type{args...}, as well as member access.
-- Integral and string literals (integrals are `std::intmax_t`, and strings are `std::string_view`, though might change to `std::array`).
+- Integral and string literals (integrals are `std::intmax_t`, and strings are `std::string_view`, though might change to `std::array<char, n>`, might add char literals, and floating point literals will need to wait until C++ has a constexpr string to float facility.
 - Preserved semantics (you can return references, and reference non copyable/movable entities e.g functions).
 - Usage and string interpolation of functions, callables (including lambda templates) and any other statically stored constexpr object passed.
