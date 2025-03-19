@@ -22,7 +22,7 @@ This library is:
 auto constexpr my_function(std::intmax_t, std::string_view, std::intmax_t) { return 1; }
 auto constexpr my_variable = 123;
 
-auto constexpr result = cte::evaluate_expression<"-(1 + 2) * 3 / my_function(5, \"test\", my_variable)", my_function, my_variable>;
+auto constexpr result = cte::expression_evaluation<"-(1 + 2) * 3 / my_function(5, \"test\", my_variable)", my_function, my_variable>;
 ```
 
 # Motivation
@@ -48,7 +48,7 @@ auto constexpr data = std::to_array(R"(
 auto constexpr name     = ctf::read_json<data>.at_key<"name">;
 auto constexpr age      = ctf::read_json<data>.at_key<"age">;
 auto constexpr hash     = ctf::read_json<data>.at_key<"hash">;
-auto constexpr result   = cte::evaluate_expression<hash, name, age, hash_fn>;
+auto constexpr result   = cte::expression_evaluation<hash, name, age, hash_fn>;
 auto constexpr expected = hash_fn(name, age) * 32;
 static_assert(result == expected);
 ```
@@ -58,6 +58,15 @@ The above (**at compile-time**):
 2. parses/extracts fields from the json data.
 3. evaluates an expression stored in a field's string value.
 
+# Documentation
+- expression_evaluation_t<s, vs...>
+   - Type alias that deduces the expression result type (equivalent to decltype(evaluate_expression<s, vs...>())
+- evaluable<s, vs...>
+   - Concept that specifies that the expression evaluate_expression<s, vs...>() is well-formed 
+- evaluate_expression<s, vs...>
+   - Function object that evaluates the expression s interpolating vs...
+- expression_evaluation<s, vs...>
+   - Value helper that yields the result of evaluate_expression<s, vs...>();
 # More
 A lot of features are supported, for example:
 - C++ operators + - * / % ^, unary/binary, with precedence, (might add the rest of C++ operators).
@@ -66,3 +75,30 @@ A lot of features are supported, for example:
 - Preserved semantics (you can return references, and reference non copyable/movable entities e.g functions).
 - Usage of and string interpolation for functions, callables (including lambda templates) and any other statically stored constexpr object passed.
 - Interoperability with custom types, any values of custom types returned from functions can be used throughout the expression.
+
+Example of templated callables:
+- Below shows using a templated lambda in an expression
+```cpp
+auto constexpr fn = [](auto&&... args) { return std::tuple{args...}; };
+auto constexpr result = cte::evaluate_expression<"fn(1, fn(2, 3, 4, fn(5, 6, 7, 8)))", fn>();
+```
+
+Example of in-place result copy elision:
+- Below shows the returning of a non copyable/movable type
+```cpp
+struct non_copy_or_movable_type {
+    non_copy_or_movable_type() = default;
+    non_copy_or_movable_type(const non_copy_or_movable_type&) = delete;
+};
+
+auto constexpr function() { return non_copy_or_movable_type{}; }
+auto constexpr result = cte::evaluate_expression<"function()", function>();
+```
+
+Example of preserved value types/semantics:
+- Below shows the returning of a function reference (reference to a non-object)
+```cpp
+auto constexpr other_function() {}
+auto constexpr function() -> auto&& { return other_function; }
+auto constexpr && result = cte::evaluate_expression<"function()", function>();
+```
