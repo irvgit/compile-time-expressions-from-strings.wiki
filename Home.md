@@ -70,7 +70,7 @@ The above (**at compile-time**):
 # More
 A lot of features are supported, for example:
 - C++ operators + - * / % ^, unary/binary, with precedence, (might add the rest of C++ operators).
-- Function calls `func(args...)` (might add type construction `type{args...}, as well as member access.
+- Function calls `func(args...)` (might add type construction `type{args...}`, as well as member access).
 - Integral and string literals (integrals are `std::intmax_t`, and strings are `std::string_view`, though might change to `std::array<char, n>`, might add char literals, and floating point literals will need to wait until C++ has a constexpr string to float facility.
 - Preserved semantics (you can return references, and reference non copyable/movable entities e.g functions).
 - Usage of and string interpolation for functions, callables (including lambda templates) and any other statically stored constexpr object passed.
@@ -86,12 +86,13 @@ auto constexpr result = cte::evaluate_expression<"fn(1, fn(2, 3, 4, fn(5, 6, 7, 
 Example of in-place result copy elision:
 - Below shows the returning of a non copyable/movable type
 ```cpp
-struct non_copy_or_movable_type {
-    non_copy_or_movable_type() = default;
-    non_copy_or_movable_type(const non_copy_or_movable_type&) = delete;
+struct non_copyable_or_movable_type {
+    non_copyable_or_movable_type() = default;
+    non_copyable_or_movable_type(const non_copyable_or_movable_type&) = delete;
+    non_copyable_or_movable_type(non_copyable_or_movable_type&&)      = delete;
 };
 
-auto constexpr function() { return non_copy_or_movable_type{}; }
+auto constexpr function() { return non_copyable_or_movable_type{}; }
 auto constexpr result = cte::evaluate_expression<"function()", function>();
 ```
 
